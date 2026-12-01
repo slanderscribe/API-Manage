@@ -48,6 +48,18 @@ def list_records():
     return {"count": len(RECORDS), "records": RECORDS}
 
 
+@app.get("/v2/records")
+def list_records_v2():
+    """Version 2 of the list endpoint. Renames 'price' to 'price_usd'."""
+    records = []
+    for record in RECORDS:
+        item = dict(record)
+        if "price" in item:
+            item["price_usd"] = item.pop("price")
+        records.append(item)
+    return {"api_version": 2, "count": len(records), "records": records}
+
+
 @app.get("/records/{record_id}")
 def get_record(record_id: int):
     """Return one sample record by ID."""
