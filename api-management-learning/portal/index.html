@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API-Manage Sample Records API: Getting Started</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 20px; color: #222; line-height: 1.5; }
+    h1 { border-bottom: 2px solid #ddd; padding-bottom: 8px; }
+    h2 { margin-top: 32px; }
+    pre { background: #f4f4f4; padding: 12px; border-radius: 6px; overflow-x: auto; }
+    code { background: #f4f4f4; padding: 2px 5px; border-radius: 4px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: top; }
+    th { background: #fafafa; }
+    .note { background: #fff8e1; border-left: 4px solid #f0b400; padding: 10px 14px; margin: 16px 0; }
+  </style>
+</head>
+<body>
+
+<h1>Sample Records API: Getting Started</h1>
+
+<p>This API returns sample records shaped like trading bot output. The data is for learning only. No real market data or trades are involved.</p>
+
+<h2>1. Get an API key</h2>
+<p>Ask the API owner for a key. Each key is tied to one consumer, and requests made with it count toward that consumer's limit. Keep your key private. Anyone who has it can call the API as you.</p>
+
+<h2>2. Make your first call</h2>
+<p>Send your key in the <code>apikey</code> header. Replace <code>YOUR_API_KEY</code> with the key you were given.</p>
+
+<pre>curl.exe -H "apikey: YOUR_API_KEY" http://localhost:8000/records</pre>
+
+<p>In PowerShell, use <code>Invoke-RestMethod</code> instead:</p>
+
+<pre>Invoke-RestMethod -Uri http://localhost:8000/records -Headers @{ apikey = "YOUR_API_KEY" }</pre>
+
+<p>You should see a list of four records.</p>
+
+<h2>3. Endpoints</h2>
+<table>
+  <tr><th>Method and path</th><th>What it returns</th></tr>
+  <tr><td><code>GET /health</code></td><td>Confirms the service is running</td></tr>
+  <tr><td><code>GET /records</code></td><td>All records (version 1, field <code>price</code>)</td></tr>
+  <tr><td><code>GET /records/{record_id}</code></td><td>One record by ID, for example <code>/records/1</code></td></tr>
+  <tr><td><code>GET /v2/records</code></td><td>All records (version 2, field <code>price_usd</code>)</td></tr>
+</table>
+
+<h2>4. Errors</h2>
+<table>
+  <tr><th>Status</th><th>Meaning</th><th>What to do</th></tr>
+  <tr><td>401 Unauthorized</td><td>The key is missing or doesn't match any consumer</td><td>Check the <code>apikey</code> header and the key's spelling</td></tr>
+  <tr><td>404 Not Found</td><td>No record has that ID</td><td>Use an ID from the list endpoint</td></tr>
+  <tr><td>429 Too Many Requests</td><td>You've sent more than 5 requests in one minute</td><td>Wait for the minute to reset, then retry</td></tr>
+</table>
+
+<div class="note">
+  <strong>Choosing a version:</strong> Use <code>/v2/records</code> for new work. Version 1 stays available while existing apps finish their migration, but it's scheduled for retirement.
+</div>
+
+<h2>5. Full reference</h2>
+<p>The complete specification is in <code>openapi.yaml</code>. Import it into Postman or any OpenAPI-compatible tool to try every endpoint.</p>
+
+</body>
+</html>

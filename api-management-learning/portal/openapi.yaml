@@ -1,0 +1,151 @@
+openapi: 3.0.3
+info:
+  title: API-Manage Sample Records API
+  version: 1.0.0
+  description: >
+    Sample records shaped like trading bot output. No real market data or trades.
+    Every request must include an API key in the apikey header.
+servers:
+  - url: http://localhost:8000
+    description: Local API gateway (Kong)
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: apikey
+  schemas:
+    Record:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        symbol:
+          type: string
+          example: ETH-USD
+        record_type:
+          type: string
+          example: price_snapshot
+        price:
+          type: number
+          example: 3120.55
+        signal:
+          type: string
+          example: breakout_long
+        timestamp:
+          type: string
+          example: "2026-12-01T09:00:00-05:00"
+    RecordV2:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        symbol:
+          type: string
+          example: ETH-USD
+        record_type:
+          type: string
+          example: price_snapshot
+        price_usd:
+          type: number
+          example: 3120.55
+        signal:
+          type: string
+          example: breakout_long
+        timestamp:
+          type: string
+          example: "2026-12-01T09:00:00-05:00"
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+security:
+  - ApiKeyAuth: []
+paths:
+  /health:
+    get:
+      summary: Check that the service is running
+      responses:
+        "200":
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+  /records:
+    get:
+      summary: List all records (version 1)
+      responses:
+        "200":
+          description: All records
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    example: 4
+                  records:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Record"
+        "401":
+          description: Missing or invalid API key
+        "429":
+          description: Rate limit exceeded (5 requests per minute per key)
+  /records/{record_id}:
+    get:
+      summary: Get one record by ID (version 1)
+      parameters:
+        - name: record_id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: The record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Record"
+        "401":
+          description: Missing or invalid API key
+        "404":
+          description: No record with that ID
+        "429":
+          description: Rate limit exceeded (5 requests per minute per key)
+  /v2/records:
+    get:
+      summary: List all records (version 2, renames price to price_usd)
+      responses:
+        "200":
+          description: All records
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  api_version:
+                    type: integer
+                    example: 2
+                  count:
+                    type: integer
+                    example: 4
+                  records:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/RecordV2"
+        "401":
+          description: Missing or invalid API key
+        "429":
+          description: Rate limit exceeded (5 requests per minute per key)
